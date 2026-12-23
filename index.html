@@ -46,14 +46,13 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 <div class="role" onclick="pick('parent')"><div>👨‍👩‍👧</div><b>Parent</b><br><span class="muted">Résultats de mon enfant</span></div>
 </div></div>
 <div class="card"><h3 style="margin:0">Connexion sécurisée 🔒</h3>
-<input id="user" placeholder="Identifiant"><div style="display:flex;gap:6px"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="togglePass()" style="width:62px;background:#64748b">👁️</button></div>
-<button onclick="login()">Se connecter →</button><p class="muted center">Directeur : directeur / 1234 • Prof & Parent : identifiant donné par le Directeur</p></div></div>
+<input id="user" placeholder="Identifiant / Nom"><div style="display:flex;gap:6px"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="togglePass()" style="width:62px;background:#64748b">👁️</button></div>
+<button onclick="login()">Se connecter →</button><p class="muted center">Directeur : directeur / 1234 • Prof & Parent : nom + mot de passe donnés par le Directeur</p></div></div>
 
 <div id="app" class="hidden">
 <div class="card noPrint" style="display:flex;justify-content:space-between;align-items:center"><div><h2 id="welcome" style="margin:0"></h2><p class="muted" id="sub" style="margin:4px 0 0"></p></div><div style="font-size:36px">🎓</div></div>
 <div class="kpi noPrint" id="kpiZone"><div><b id="k1">0</b><span>Élèves</span></div><div><b id="k2">0</b><span>Professeurs</span></div><div><b id="k3">0</b><span>Moyenne Générale</span></div><div><b id="k4">0</b><span>Classes</span></div></div>
 
-<!-- DIRECTEUR -->
 <div id="dirTabs" class="tabs noPrint hidden">
 <button class="tab active" id="tabProf" onclick="showTab('prof')">👨‍🏫 Professeurs</button>
 <button class="tab" id="tabParent" onclick="showTab('parent')">👨‍👩‍👧 Parents</button>
@@ -68,7 +67,7 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 </div>
 
 <div id="panelParent" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">➕ Nouveau Parent</h3><p class="muted">Le Directeur crée le compte du parent et le relie à son enfant. Le parent verra uniquement les résultats de cet enfant.</p><div class="grid2"><input id="paName" placeholder="Nom du parent"><input id="paChild" placeholder="Nom complet de l'enfant"></div><div class="grid2"><input id="paUser" placeholder="Identifiant : ex parent2"><input id="paPass" placeholder="Mot de passe : ex 5678"></div><button class="g" onclick="addParent()">Ajouter le parent ✅</button></div>
+<div class="card noPrint"><h3 style="margin:0">➕ Nouveau Parent</h3><p class="muted">Le Directeur crée juste le nom et le mot de passe. Le parent se connecte avec son nom + son mot de passe, puis il cherche son enfant.</p><input id="paName" placeholder="Nom du parent"><input id="paPass" placeholder="Mot de passe : ex 5678"><button class="g" onclick="addParent()">Ajouter le parent ✅</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Liste des parents</h3><div id="parentList"></div></div>
 </div>
 
@@ -86,7 +85,6 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 <div class="card" id="bulletinZone"><div id="oneBulletin"></div><div id="allBulletins"></div></div>
 </div>
 
-<!-- PROF : QUE 2 CASES -->
 <div id="profTabs" class="tabs noPrint hidden">
 <button class="tab active" id="tabEleves" onclick="showTabProf('eleves')">1️⃣ Mes Élèves</button>
 <button class="tab" id="tabSaisie" onclick="showTabProf('saisie')">2️⃣ Saisir les Notes</button>
@@ -111,32 +109,31 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 <div class="card"><h3 style="margin:0 0 8px">Aperçu des notes saisies</h3><div id="saisieList"></div></div>
 </div>
 
-<!-- PARENT -->
 <div id="panelParentView" class="hidden">
 <div class="card noPrint"><h3 style="margin:0">🔍 Rechercher mon enfant</h3><p class="muted">Tape le nom complet de ton enfant pour voir ses résultats.</p><input id="parentSearch" placeholder="Ex : Jordan Ngombe" oninput="parentSearch()"><button onclick="parentSearch()">Rechercher 🔍</button></div>
 <div class="card" id="parentResult"><p class="muted center">Tape le nom de ton enfant ci-dessus pour voir ses résultats.</p></div>
-<div class="card" id="parentBulletinZone" class="hidden"><div id="parentBulletin"></div><button class="dark noPrint" onclick="printParentBulletin()">🖨️ Imprimer le bulletin de mon enfant</button></div>
+<div class="card" id="parentBulletinZone"><div id="parentBulletin"></div><button class="dark noPrint" onclick="printParentBulletin()">🖨️ Imprimer le bulletin de mon enfant</button></div>
 </div>
 
 </div>
 </div>
 <footer class="noPrint" style="text-align:center;color:#64748b;font-size:13px;padding:14px">© 2026 Complexe Scolaire VÉRITÉ • Brazzaville</footer>
 <script>
-let DB=JSON.parse(localStorage.getItem('verite_v6')||'null')||{profs:[{name:'M. Mbemba',mat:'Maths',user:'prof1',pass:'1234'}],eleves:[{name:'Jordan Ngombe',classe:'6e A',phone:'242060000000',notes:{D1:'',D2:'',Examen:''}}],parents:[{name:'Papa de Jordan',child:'Jordan Ngombe',user:'parent1',pass:'1234'}],locked:{D1:false,D2:false,Examen:false}};
+let DB=JSON.parse(localStorage.getItem('verite_v7')||'null')||{profs:[{name:'M. Mbemba',mat:'Maths',user:'prof1',pass:'1234'}],eleves:[{name:'Jordan Ngombe',classe:'6e A',phone:'242060000000',notes:{D1:'',D2:'',Examen:''}}],parents:[{name:'Papa de Jordan',user:'papa de jordan',pass:'1234'}],locked:{D1:false,D2:false,Examen:false}};
 let DIRECTEUR={user:'directeur',pass:'1234',name:'Directeur Général'};
 let cur=null,curRole='',periode='D1',curIdx=0,parentFound=null;
-function save(){localStorage.setItem('verite_v6',JSON.stringify(DB))}
+function save(){localStorage.setItem('verite_v7',JSON.stringify(DB))}
 function togglePass(){let p=document.getElementById('pass');p.type=p.type==='password'?'text':'password'}
-function pick(r){document.getElementById('user').value=r==='directeur'?'directeur':r==='professeur'?'prof1':'parent1';document.getElementById('pass').value='';document.getElementById('pass').focus()}
+function pick(r){document.getElementById('user').value=r==='directeur'?'directeur':r==='professeur'?'prof1':'Papa de Jordan';document.getElementById('pass').value='';document.getElementById('pass').focus()}
 function login(){let u=document.getElementById('user').value.trim().toLowerCase();let pw=document.getElementById('pass').value.trim();
 if(u===DIRECTEUR.user&&pw===DIRECTEUR.pass){cur={name:DIRECTEUR.name};curRole='directeur';show();return}
 let p=DB.profs.find(x=>x.user===u);if(p&&p.pass===pw){cur=p;curRole='professeur';show();return}
-let pa=DB.parents.find(x=>x.user===u);if(pa&&pa.pass===pw){cur=pa;curRole='parent';show();return}
+let pa=DB.parents.find(x=>x.user===u||x.name.toLowerCase()===u);if(pa&&pa.pass===pw){cur=pa;curRole='parent';show();return}
 alert('Identifiant ou mot de passe incorrect.')}
-function show(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('welcome').innerText='Bonjour, '+cur.name;document.getElementById('sub').innerText='Espace '+curRole+' • '+(curRole==='directeur'?'Tu gères toute l’école':curRole==='professeur'?'Matière : '+(cur.mat||''):'Parent de '+ (cur.child||''));
+function show(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('welcome').innerText='Bonjour, '+cur.name;document.getElementById('sub').innerText='Espace '+curRole+' • '+(curRole==='directeur'?'Tu gères toute l’école':curRole==='professeur'?'Matière : '+(cur.mat||''):'Cherche ton enfant par son nom');
 if(curRole==='directeur'){document.getElementById('dirTabs').classList.remove('hidden');document.getElementById('panelProf').classList.remove('hidden');}
 else if(curRole==='professeur'){document.getElementById('profTabs').classList.remove('hidden');document.getElementById('panelEleves').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';}
-else{ document.getElementById('panelParentView').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';document.getElementById('parentSearch').value=cur.child||'';parentSearch();}
+else{ document.getElementById('panelParentView').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';document.getElementById('parentSearch').value='';parentSearch();}
 render();updateSaisie()}
 function logout(){location.reload()}
 function showTab(t){['prof','parent','classe','moy','bull'].forEach(x=>{let el=document.getElementById('panel'+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.classList.toggle('hidden',x!==t);let tb=document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1));if(tb)tb.classList.toggle('active',x===t)});if(t==='bull')showBulletin();render()}
@@ -144,7 +141,7 @@ function showTabProf(t){document.getElementById('panelEleves').classList.toggle(
 function moy(e){let d1=parseFloat(e.notes.D1),d2=parseFloat(e.notes.D2),ex=parseFloat(e.notes.Examen);let vals=[];if(!isNaN(d1))vals.push(d1);if(!isNaN(d2))vals.push(d2);if(!isNaN(ex))vals.push(ex,ex);if(!vals.length)return 0;return (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)}
 function rang(e){let same=DB.eleves.filter(x=>x.classe===e.classe).sort((a,b)=>moy(b)-moy(a));return same.findIndex(x=>x.name===e.name)+1}
 function addProf(){let n=pName.value.trim(),m=pMat.value.trim(),u=pUser.value.trim().toLowerCase(),pw=pPass.value.trim();if(!n||!u||!pw){alert('Remplis nom, identifiant et mot de passe');return}DB.profs.push({name:n,mat:m,user:u,pass:pw});save();pName.value='';pMat.value='';pUser.value='';pPass.value='';render();alert('Professeur ajouté ✅ '+u+' / '+pw)}
-function addParent(){let n=paName.value.trim(),ch=paChild.value.trim(),u=paUser.value.trim().toLowerCase(),pw=paPass.value.trim();if(!n||!ch||!u||!pw){alert('Remplis nom parent, nom enfant, identifiant et mot de passe');return}DB.parents.push({name:n,child:ch,user:u,pass:pw});save();paName.value='';paChild.value='';paUser.value='';paPass.value='';render();alert('Parent ajouté ✅ '+u+' / '+pw+' - Enfant : '+ch)}
+function addParent(){let n=paName.value.trim(),pw=paPass.value.trim();if(!n||!pw){alert('Remplis nom du parent et mot de passe');return}DB.parents.push({name:n,user:n.toLowerCase(),pass:pw});save();paName.value='';paPass.value='';render();alert('Parent ajouté ✅ Nom : '+n+' / Mot de passe : '+pw)}
 function addEleve(){let n=eName.value.trim(),c=eClass.value.trim(),ph=ePhone.value.trim();if(!n){alert('Remplis le nom');return}DB.eleves.push({name:n,classe:c,phone:ph,notes:{D1:'',D2:'',Examen:''}});save();eName.value='';eClass.value='';ePhone.value='';render();updateSaisie();alert('Élève ajouté ✅')}
 function bulkAdd(){let txt=bulkText.value.trim();if(!txt){alert('Colle ta liste d’abord');return}let lines=txt.split('\n');let count=0;lines.forEach(l=>{let parts=l.split(',').map(s=>s.trim());if(parts[0]){DB.eleves.push({name:parts[0],classe:parts[1]||'6e A',phone:parts[2]||'',notes:{D1:'',D2:'',Examen:''}});count++}});save();bulkText.value='';render();updateSaisie();alert(count+' élèves ajoutés d’un coup ⚡')}
 function toggleLock(p){DB.locked[p]=!DB.locked[p];save();render();updateSaisie();alert(p+(DB.locked[p]?' 🔒 Bloqué':' 🔓 Débloqué'))}
@@ -170,7 +167,7 @@ let classes=[...new Set(DB.eleves.map(x=>x.classe))];let sel=document.getElement
 let moyGen=DB.eleves.length?(DB.eleves.reduce((a,e)=>a+parseFloat(moy(e)),0)/DB.eleves.length).toFixed(2):0;
 document.getElementById('k1').innerText=DB.eleves.length;document.getElementById('k2').innerText=DB.profs.length;document.getElementById('k3').innerText=moyGen+'/20';document.getElementById('k4').innerText=classes.length;
 document.getElementById('profList').innerHTML=DB.profs.map(p=>`<div class="item"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="muted">${p.mat} • @${p.user} • mot de passe : ${p.pass}</span></div></div><span class="badge">Actif</span></div>`).join('')||'Aucun professeur';
-document.getElementById('parentList').innerHTML=DB.parents.map(p=>`<div class="item"><div><b>${p.name}</b><br><span class="muted">Enfant : ${p.child} • @${p.user} • mot de passe : ${p.pass}</span></div><span class="badge">Actif</span></div>`).join('')||'Aucun parent';
+document.getElementById('parentList').innerHTML=DB.parents.map(p=>`<div class="item"><div><b>${p.name}</b><br><span class="muted">Mot de passe : ${p.pass}</span></div><span class="badge">Actif</span></div>`).join('')||'Aucun parent';
 let f=document.getElementById('filtreClasse')?.value||'';let filt=DB.eleves.filter(e=>!f||e.classe===f);
 document.getElementById('classeList').innerHTML=filt.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Moyenne ${moy(e)}/20 • Rang ${rang(e)}e</span></div><div class="row" style="width:auto"><button onclick="sendWhatsApp(DB.eleves.find(x=>x.name==='${e.name.replace(/'/g,"\\'")}'))" class="w" style="width:auto;padding:9px 12px">WhatsApp</button></div></div>`).join('')||'Aucun élève';
 let sorted=[...DB.eleves].sort((a,b)=>moy(b)-moy(a));
