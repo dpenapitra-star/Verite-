@@ -12,6 +12,7 @@ header b{font-size:19px}header span{font-size:12px;opacity:.75}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media(max-width:600px){.grid3{grid-template-columns:1fr}}
 .role{border:2px solid #e2e8f0;border-radius:18px;padding:22px;text-align:center;cursor:pointer;background:#fff}.role:hover{border-color:#2563eb;background:#eff6ff}
+.role.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px #2563eb33}
 .role div{font-size:40px}
 input,select,textarea{width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:12px;margin:7px 0;font-size:15px;background:#f8fafc;outline:none}
 button{background:#2563eb;color:#fff;border:0;padding:13px 16px;border-radius:12px;font-weight:700;cursor:pointer;width:100%;font-size:15px}
@@ -42,15 +43,18 @@ button.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
 <div class="wrap">
 
 <div id="loginPage">
-<div class="card center"><h2 style="margin:0">Bienvenue 👋</h2><p class="muted">Choisis ton espace</p>
+<div class="card center"><h2 style="margin:0">Bienvenue 👋</h2><p class="muted">1. Appuie sur ton rôle, 2. Choisis ton nom, 3. Mets ton mot de passe</p>
 <div class="grid3" style="margin-top:16px">
-<div class="role" onclick="pick('directeur')"><div>👨‍💼</div><b>Directeur</b><br><span class="muted">Toute l'école</span></div>
-<div class="role" onclick="pick('professeur')"><div>👩‍🏫</div><b>Professeur</b><br><span class="muted">Mes Élèves & Notes</span></div>
-<div class="role" onclick="pick('parent')"><div>👨‍👩‍👧</div><b>Parent</b><br><span class="muted">Résultats de mon enfant</span></div>
+<div class="role" id="roleDirecteur" onclick="pick('directeur')"><div>👨‍💼</div><b>Directeur</b><br><span class="muted">Toute l'école</span></div>
+<div class="role" id="roleProfesseur" onclick="pick('professeur')"><div>👩‍🏫</div><b>Professeur</b><br><span class="muted">Mes Élèves & Notes</span></div>
+<div class="role" id="roleParent" onclick="pick('parent')"><div>👨‍👩‍👧</div><b>Parent</b><br><span class="muted">Résultats de mon enfant</span></div>
 </div></div>
-<div class="card"><h3 style="margin:0">Connexion sécurisée 🔒</h3>
-<input id="user" placeholder="Identifiant / Nom"><div style="display:flex;gap:6px"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="togglePass()" style="width:62px;background:#64748b">👁️</button></div>
-<button onclick="login()">Se connecter →</button><p class="muted center">Directeur : directeur / 1234 • Prof & Parent : nom + mot de passe donnés par le Directeur</p></div></div>
+<div class="card"><h3 style="margin:0" id="loginTitle">Connexion sécurisée 🔒</h3><p class="muted" id="loginHint">Appuie sur ton rôle en haut d'abord</p>
+<div id="directeurBox" class="hidden"><p class="muted">Compte Directeur :</p><div style="background:#eff6ff;padding:12px;border-radius:12px;text-align:center"><b>directeur</b> / <b>1234</b></div></div>
+<div id="profBox" class="hidden"><label class="muted">Choisis ton nom :</label><select id="profSelect"></select></div>
+<div id="parentBox" class="hidden"><label class="muted">Choisis ton nom :</label><select id="parentSelect"></select></div>
+<div style="display:flex;gap:6px"><input id="pass" type="password" placeholder="Mot de passe"><button onclick="togglePass()" style="width:62px;background:#64748b">👁️</button></div>
+<button onclick="login()">Se connecter →</button><p class="muted center" id="loginHelp">Si tu n'as pas encore de compte, demande au Directeur de te créer un compte.</p></div></div>
 
 <div id="app" class="hidden">
 <div class="card noPrint" style="display:flex;justify-content:space-between;align-items:center"><div><h2 id="welcome" style="margin:0"></h2><p class="muted" id="sub" style="margin:4px 0 0"></p></div><div style="font-size:36px">🎓</div></div>
@@ -75,7 +79,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
 </div>
 
 <div id="panelClasse" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">➕ Gérer les classes</h3><p class="muted">C'est TOI le Directeur qui décides. Si une classe manque, tu l'ajoutes. Si tu t'es trompé, tu la supprimes.</p><div class="row"><input id="newClasse" placeholder="Ex : CP1, 6e, Seconde A..."><button class="g" onclick="addClasse()" style="width:130px">Ajouter</button></div><div id="classeManage"></div></div>
+<div class="card noPrint"><h3 style="margin:0">➕ Gérer les classes</h3><p class="muted">C'est TOI le Directeur qui décides.</p><div class="row"><input id="newClasse" placeholder="Ex : CP1, 6e, Seconde A..."><button class="g" onclick="addClasse()" style="width:130px">Ajouter</button></div><div id="classeManage"></div></div>
 <div class="card"><h3 style="margin:0 0 8px">🎓 Toutes les classes par cycle</h3><p class="muted">Appuie sur une classe pour voir ses élèves.</p><div id="classeChips"></div><select id="filtreClasse" onchange="render()"><option value="">Toutes les classes</option></select><div id="classeList"></div></div>
 </div>
 
@@ -96,7 +100,7 @@ button.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
 
 <div id="panelEleves" class="hidden">
 <div class="card noPrint"><h3 style="margin:0">➕ Ajouter un élève</h3><input id="eName" placeholder="Nom de l'élève"><label class="muted">Cycle / Classe :</label><select id="eClass"></select><input id="ePhone" placeholder="WhatsApp du parent : ex 242060000000"><button class="g" onclick="addEleve()">Ajouter l'élève ✅</button></div>
-<div class="card noPrint" style="background:#fffbeb;border:1.5px dashed #f59e0b"><h3 style="margin:0">⚡ Tu as beaucoup d'élèves ? Import en masse</h3><p class="muted">Colle ta liste, 1 élève par ligne. Exemple :<br><b>Marie Kongo, CP1, 242060000000</b><br><b>Jean Mbemba, 6e, 242061111111</b><br><b>Paul Ngoma, Seconde A, 242062222222</b></p><textarea id="bulkText" rows="5" placeholder="Nom, Classe, WhatsApp parent"></textarea><button onclick="bulkAdd()" style="background:#f59e0b;color:#000">Importer tout d'un coup ⚡</button></div>
+<div class="card noPrint" style="background:#fffbeb;border:1.5px dashed #f59e0b"><h3 style="margin:0">⚡ Tu as beaucoup d'élèves ? Import en masse</h3><p class="muted">Colle ta liste, 1 élève par ligne. Exemple :<br><b>Marie Kongo, CP1, 242060000000</b></p><textarea id="bulkText" rows="5" placeholder="Nom, Classe, WhatsApp parent"></textarea><button onclick="bulkAdd()" style="background:#f59e0b;color:#000">Importer tout d'un coup ⚡</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Mes élèves</h3><input id="searchE" placeholder="🔍 Rechercher..." oninput="render()"><div id="eleveList"></div></div>
 </div>
 
@@ -123,19 +127,53 @@ button.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
 </div>
 <footer class="noPrint" style="text-align:center;color:#64748b;font-size:13px;padding:14px">© 2026 Complexe Scolaire VÉRITÉ • Brazzaville</footer>
 <script>
-let DB=JSON.parse(localStorage.getItem('verite_v12')||'null')||{profs:[],eleves:[],parents:[],classes:['CP1','CP2','CE1','CE2','CM1','CM2','6e','5e','4e','3e','Seconde A','Seconde C','Première A','Première C','Première D','Terminale A','Terminale C','Terminale D'],locked:{D1:false,D2:false,Examen:false}};
+let DB=JSON.parse(localStorage.getItem('verite_v13')||'null')||{profs:[],eleves:[],parents:[],classes:['CP1','CP2','CE1','CE2','CM1','CM2','6e','5e','4e','3e','Seconde A','Seconde C','Première A','Première C','Première D','Terminale A','Terminale C','Terminale D'],locked:{D1:false,D2:false,Examen:false}};
 let CLASSES=DB.classes;
 function cycleOf(c){if(['CP1','CP2','CE1','CE2','CM1','CM2'].includes(c))return 'Primaire';if(['6e','5e','4e','3e'].includes(c))return 'Collège';return 'Lycée'}
 let DIRECTEUR={user:'directeur',pass:'1234',name:'Directeur Général'};
-let cur=null,curRole='',periode='D1',curIdx=0,parentFound=null;
-function save(){DB.classes=CLASSES;localStorage.setItem('verite_v12',JSON.stringify(DB))}
+let cur=null,curRole='',selectedRole='directeur',periode='D1',curIdx=0,parentFound=null;
+function save(){DB.classes=CLASSES;localStorage.setItem('verite_v13',JSON.stringify(DB))}
 function togglePass(){let p=document.getElementById('pass');p.type=p.type==='password'?'text':'password'}
-function pick(r){document.getElementById('user').value=r==='directeur'?'directeur':'';document.getElementById('pass').value='';document.getElementById('pass').focus()}
-function login(){let u=document.getElementById('user').value.trim().toLowerCase();let pw=document.getElementById('pass').value.trim();
-if(u===DIRECTEUR.user&&pw===DIRECTEUR.pass){cur={name:DIRECTEUR.name};curRole='directeur';show();return}
-let p=DB.profs.find(x=>x.user===u);if(p&&p.pass===pw){cur=p;curRole='professeur';show();return}
-let pa=DB.parents.find(x=>x.user===u||x.name.toLowerCase()===u);if(pa&&pa.pass===pw){cur=pa;curRole='parent';show();return}
-alert('Identifiant ou mot de passe incorrect.')}
+function pick(r){
+selectedRole=r;
+['directeur','professeur','parent'].forEach(x=>document.getElementById('role'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('selected',x===r));
+document.getElementById('directeurBox').classList.toggle('hidden',r!=='directeur');
+document.getElementById('profBox').classList.toggle('hidden',r!=='professeur');
+document.getElementById('parentBox').classList.toggle('hidden',r!=='parent');
+document.getElementById('loginTitle').innerText='Connexion '+r.charAt(0).toUpperCase()+r.slice(1)+' 🔒';
+if(r==='directeur'){document.getElementById('loginHint').innerText='Mot de passe Directeur : 1234';document.getElementById('pass').value='1234';}
+if(r==='professeur'){
+let sel=document.getElementById('profSelect');
+if(!DB.profs.length){sel.innerHTML='<option value="">Aucun professeur créé. Connecte-toi en Directeur d’abord.</option>';}
+else{sel.innerHTML=DB.profs.map(p=>`<option value="${p.user}">${p.name} (${p.mat})</option>`).join('');}
+document.getElementById('loginHint').innerText='Choisis ton nom, mets ton mot de passe';document.getElementById('pass').value='';document.getElementById('pass').focus();
+}
+if(r==='parent'){
+let sel=document.getElementById('parentSelect');
+if(!DB.parents.length){sel.innerHTML='<option value="">Aucun parent créé. Connecte-toi en Directeur d’abord.</option>';}
+else{sel.innerHTML=DB.parents.map(p=>`<option value="${p.user}">${p.name}</option>`).join('');}
+document.getElementById('loginHint').innerText='Choisis ton nom, mets ton mot de passe';document.getElementById('pass').value='';document.getElementById('pass').focus();
+}
+}
+function login(){
+let pw=document.getElementById('pass').value.trim();
+if(selectedRole==='directeur'){
+if(pw===DIRECTEUR.pass){cur={name:DIRECTEUR.name};curRole='directeur';show();return}
+else{alert('Mot de passe Directeur incorrect. C’est 1234');return}
+}
+if(selectedRole==='professeur'){
+if(!DB.profs.length){alert('Aucun professeur créé. Connecte-toi en Directeur et crée un professeur d’abord.');return}
+let u=document.getElementById('profSelect').value;let p=DB.profs.find(x=>x.user===u);
+if(p&&p.pass===pw){cur=p;curRole='professeur';show();return}
+alert('Mot de passe incorrect pour '+p.name+'. Demande au Directeur.');return
+}
+if(selectedRole==='parent'){
+if(!DB.parents.length){alert('Aucun parent créé. Connecte-toi en Directeur et crée un parent d’abord.');return}
+let u=document.getElementById('parentSelect').value;let pa=DB.parents.find(x=>x.user===u);
+if(pa&&pa.pass===pw){cur=pa;curRole='parent';show();return}
+alert('Mot de passe incorrect pour '+pa.name+'. Demande au Directeur.');return
+}
+}
 function show(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('welcome').innerText='Bonjour, '+cur.name;document.getElementById('sub').innerText='Espace '+curRole+' • '+(curRole==='directeur'?'Tu gères toute l’école':curRole==='professeur'?'Matière : '+(cur.mat||''):'Cherche ton enfant par son nom');
 if(curRole==='directeur'){document.getElementById('dirTabs').classList.remove('hidden');document.getElementById('panelProf').classList.remove('hidden');}
 else if(curRole==='professeur'){document.getElementById('profTabs').classList.remove('hidden');document.getElementById('panelEleves').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';}
@@ -173,4 +211,26 @@ function parentSearch(){let q=document.getElementById('parentSearch').value.trim
 let found=DB.eleves.find(e=>e.name.toLowerCase()===q)||DB.eleves.find(e=>e.name.toLowerCase().includes(q));
 if(!found){document.getElementById('parentResult').innerHTML=`<p style="text-align:center">❌ Aucun enfant trouvé avec : <b>${document.getElementById('parentSearch').value}</b></p>`;document.getElementById('parentBulletin').innerHTML='';parentFound=null;return}
 parentFound=found;
-document.getElementById('parentResult').innerHTML=`<div style="text-align:center"><div style="font-size:42px">🎓</div><h2 style="margin:6px 0">${found.name}</h2><p class="muted" style="font-size:15px">Cycle : <b>${cycleOf(found.classe)}</b> • Classe : <b>${found.classe}</b></p><div class="grid3" style="margin-top:14px"><div style="background:#eff6ff;border-radius:14px;padding:14px"><span class="muted">D1</span><br><b style="font-size:22px">${found.notes.D1||'-'} /20</b></div><div style="background:#fef3c7;border
+document.getElementById('parentResult').innerHTML=`<div style="text-align:center"><div style="font-size:42px">🎓</div><h2 style="margin:6px 0">${found.name}</h2><p class="muted" style="font-size:15px">Cycle : <b>${cycleOf(found.classe)}</b> • Classe : <b>${found.classe}</b></p><div class="grid3" style="margin-top:14px"><div style="background:#eff6ff;border-radius:14px;padding:14px"><span class="muted">D1</span><br><b style="font-size:22px">${found.notes.D1||'-'} /20</b></div><div style="background:#fef3c7;border-radius:14px;padding:14px"><span class="muted">D2</span><br><b style="font-size:22px">${found.notes.D2||'-'} /20</b></div><div style="background:#dcfce7;border-radius:14px;padding:14px"><span class="muted">Examen</span><br><b style="font-size:22px">${found.notes.Examen||'-'} /20</b></div></div><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><span class="badge" style="font-size:15px;padding:8px 14px">Moyenne : ${moy(found)} /20</span><span class="badgeO" style="font-size:15px;padding:8px 14px">Rang : ${rang(found)}e / ${DB.eleves.filter(x=>x.classe===found.classe).length}</span></div></div>`;
+document.getElementById('parentBulletin').innerHTML=bulletinHTML(found);}
+function printParentBulletin(){if(!parentFound){alert('Cherche d’abord ton enfant');return}document.getElementById('parentBulletin').innerHTML=bulletinHTML(parentFound);window.print()}
+function render(){
+let q=(document.getElementById('searchE')?.value||'').toLowerCase();
+let sel=document.getElementById('filtreClasse');if(sel){let curSel=sel.value;sel.innerHTML='<option value="">Toutes les classes</option>'+['Primaire','Collège','Lycée'].map(cy=>`<optgroup label="${cy}">`+CLASSES.filter(c=>cycleOf(c)===cy).map(c=>{let nb=DB.eleves.filter(x=>x.classe===c).length;return `<option ${c===curSel?'selected':''} value="${c}">${c} (${nb})</option>`}).join('')+'</optgroup>').join('')}
+let moyGen=DB.eleves.length?(DB.eleves.reduce((a,e)=>a+parseFloat(moy(e)),0)/DB.eleves.length).toFixed(2):0;
+document.getElementById('k1').innerText=DB.eleves.length;document.getElementById('k2').innerText=DB.profs.length;document.getElementById('k3').innerText=moyGen+'/20';document.getElementById('k4').innerText=CLASSES.length;
+document.getElementById('classeChips').innerHTML=['Primaire','Collège','Lycée'].map(cy=>`<div class="cycleTitle">📚 ${cy}</div>`+CLASSES.filter(c=>cycleOf(c)===cy).map(c=>{let nb=DB.eleves.filter(x=>x.classe===c).length;return `<span class="classChip" onclick="filterClasse('${c}')">${c} (${nb})</span>`}).join('')).join('');
+document.getElementById('classeManage').innerHTML=CLASSES.map((c,i)=>`<div class="item"><span><b>${c}</b> • <span class="muted">${cycleOf(c)}</span></span><button class="small r" onclick="deleteClasse(${i})">🗑️ Supprimer</button></div>`).join('');
+document.getElementById('profList').innerHTML=DB.profs.map((p,i)=>`<div class="item"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="muted">${p.mat} • @${p.user} • mot de passe : ${p.pass}</span></div></div><div class="row" style="width:auto"><button class="small" style="background:#f59e0b;color:#000" onclick="editProf(${i})">✏️ Modifier</button><button class="small r" onclick="deleteProf(${i})">🗑️ Supprimer</button></div></div>`).join('')||'Aucun professeur pour le moment.';
+document.getElementById('parentList').innerHTML=DB.parents.map((p,i)=>`<div class="item"><div><b>${p.name}</b><br><span class="muted">Mot de passe : ${p.pass}</span></div><div class="row" style="width:auto"><button class="small" style="background:#f59e0b;color:#000" onclick="editParent(${i})">✏️ Modifier</button><button class="small r" onclick="deleteParent(${i})">🗑️ Supprimer</button></div></div>`).join('')||'Aucun parent pour le moment.';
+let f=document.getElementById('filtreClasse')?.value||'';let filt=DB.eleves.filter(e=>!f||e.classe===f);
+document.getElementById('classeList').innerHTML=filt.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Moyenne ${moy(e)}/20 • Rang ${rang(e)}e</span></div><div class="row" style="width:auto"><button onclick="sendWhatsApp(DB.eleves.find(x=>x.name==='${e.name.replace(/'/g,"\\'")}'))" class="w small">WhatsApp</button></div></div>`).join('')||'Aucun élève dans cette classe pour le moment.';
+let sorted=[...DB.eleves].sort((a,b)=>moy(b)-moy(a));
+document.getElementById('moyList').innerHTML=sorted.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • D1 ${e.notes.D1||'-'} • D2 ${e.notes.D2||'-'} • Examen ${e.notes.Examen||'-'}</span></div><div style="text-align:right"><b>${moy(e)}/20</b><br><span class="badge">${rang(e)}e</span></div></div>`).join('')||'Aucun élève';
+document.getElementById('eleveList').innerHTML=DB.eleves.filter(e=>e.name.toLowerCase().includes(q)).map(e=>{let idx=DB.eleves.indexOf(e);return `<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Tel parent : ${e.phone||'-'}</span></div><div class="row" style="width:auto"><span class="badge">${moy(e)}/20</span><button class="small r" onclick="deleteEleve(${idx})">🗑️</button></div></div>`).join('')||'Aucun élève';
+document.getElementById('saisieList').innerHTML=DB.eleves.map(e=>`<div class="item"><span>${e.name} • ${e.classe}</span><b>D1 ${e.notes.D1||'-'} | D2 ${e.notes.D2||'-'} | Ex ${e.notes.Examen||'-'} | Moy ${moy(e)}</b></div>`).join('')||'Aucun élève';
+document.getElementById('bullEleve').innerHTML=DB.eleves.map(e=>`<option>${e.name}</option>`).join('');
+['D1','D2','Examen'].forEach(p=>{let b=document.getElementById(p==='Examen'?'btnEx':'btn'+p);if(b){b.innerText=p+' : '+(DB.locked[p]?'🔒 Bloqué':'✅ Débloqué');b.style.background=DB.locked[p]?'#ef4444':'#16a34a'}});
+}
+render();pick('directeur');
+</script></body></html>
