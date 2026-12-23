@@ -16,13 +16,14 @@ header b{font-size:19px}header span{font-size:12px;opacity:.75}
 input,select,textarea{width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:12px;margin:7px 0;font-size:15px;background:#f8fafc;outline:none}
 button{background:#2563eb;color:#fff;border:0;padding:13px 16px;border-radius:12px;font-weight:700;cursor:pointer;width:100%;font-size:15px}
 button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64748b}button.dark{background:#0f172a}button.w{background:#25D366}
+button.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
 .tab{padding:11px 18px;border-radius:999px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;font-weight:700;white-space:nowrap;font-size:14px}
 .tab.active{background:#0f172a;color:#fff;border-color:#0f172a}
 .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi div{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 4px 14px #0001}
 .kpi b{font-size:24px;display:block;color:#2563eb}.kpi span{font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase}
 @media(max-width:600px){.kpi{grid-template-columns:repeat(2,1fr)}}
-.item{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #f1f5f9;gap:8px}.item:last-child{border:0}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #f1f5f9;gap:8px;flex-wrap:wrap}.item:last-child{border:0}
 .avatar{width:42px;height:42px;min-width:42px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#2563eb}
 .muted{color:#64748b;font-size:13px}.hidden{display:none}
 .badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
@@ -32,6 +33,8 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 .bigNote{font-size:48px;font-weight:900;text-align:center;margin:10px 0}
 .progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress div{height:100%;background:#16a34a;transition:.3s}
 .bulletin{border:2px solid #0f172a;border-radius:14px;padding:18px;margin:12px 0}
+.classChip{display:inline-block;background:#eff6ff;border:1.5px solid #bfdbfe;padding:8px 14px;border-radius:999px;font-weight:700;margin:4px;font-size:13px;cursor:pointer}
+.classChip.active{background:#0f172a;color:#fff}
 @media print{body{background:#fff}header,.noPrint,.tabs,.kpi{display:none!important}.wrap{max-width:100%}.card{box-shadow:none;border:0}.bulletin{break-after:page}}
 </style></head>
 <body>
@@ -62,21 +65,21 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 </div>
 
 <div id="panelProf" class="hidden">
-<div class="card noPrint" id="addProfCard"><h3 style="margin:0">➕ Nouveau Professeur</h3><p class="muted">Chaque prof a son propre mot de passe, il se connecte chez lui avec son téléphone.</p><div class="grid2"><input id="pName" placeholder="Nom complet"><input id="pMat" placeholder="Matière"></div><div class="grid2"><input id="pUser" placeholder="Identifiant : ex prof2"><input id="pPass" placeholder="Mot de passe : ex 5678"></div><button class="g" onclick="addProf()">Ajouter le professeur ✅</button></div>
+<div class="card noPrint" id="addProfCard"><h3 style="margin:0">➕ Nouveau Professeur</h3><p class="muted">Chaque prof a son propre mot de passe.</p><div class="grid2"><input id="pName" placeholder="Nom complet"><input id="pMat" placeholder="Matière"></div><div class="grid2"><input id="pUser" placeholder="Identifiant : ex prof2"><input id="pPass" placeholder="Mot de passe : ex 5678"></div><button class="g" onclick="addProf()">Ajouter le professeur ✅</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Liste des professeurs</h3><div id="profList"></div></div>
 </div>
 
 <div id="panelParent" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">➕ Nouveau Parent</h3><p class="muted">Le Directeur crée juste le nom et le mot de passe. Le parent se connecte avec son nom + son mot de passe, puis il cherche son enfant.</p><input id="paName" placeholder="Nom du parent"><input id="paPass" placeholder="Mot de passe : ex 5678"><button class="g" onclick="addParent()">Ajouter le parent ✅</button></div>
+<div class="card noPrint"><h3 style="margin:0">➕ Nouveau Parent</h3><p class="muted">Juste le nom et le mot de passe.</p><input id="paName" placeholder="Nom du parent"><input id="paPass" placeholder="Mot de passe : ex 5678"><button class="g" onclick="addParent()">Ajouter le parent ✅</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Liste des parents</h3><div id="parentList"></div></div>
 </div>
 
 <div id="panelClasse" class="hidden">
-<div class="card"><h3 style="margin:0 0 8px">Liste par classe</h3><select id="filtreClasse" onchange="render()"><option value="">Toutes les classes</option></select><div id="classeList"></div></div>
+<div class="card"><h3 style="margin:0 0 8px">🎓 Toutes les classes</h3><p class="muted">Appuie sur une classe pour voir ses élèves.</p><div id="classeChips"></div><select id="filtreClasse" onchange="render()"><option value="">Toutes les classes</option></select><div id="classeList"></div></div>
 </div>
 
 <div id="panelMoy" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">🔒 Verrouillage des notes</h3><p class="muted">Quand tu bloques, le prof ne peut plus modifier. Pour débloquer, tu rappuies.</p><div class="row"><button id="btnD1" onclick="toggleLock('D1')">D1 : Débloqué</button><button id="btnD2" onclick="toggleLock('D2')">D2 : Débloqué</button><button id="btnEx" onclick="toggleLock('Examen')">Examen : Débloqué</button></div></div>
+<div class="card noPrint"><h3 style="margin:0">🔒 Verrouillage des notes</h3><p class="muted">Quand tu bloques, le prof ne peut plus modifier.</p><div class="row"><button id="btnD1" onclick="toggleLock('D1')">D1 : Débloqué</button><button id="btnD2" onclick="toggleLock('D2')">D2 : Débloqué</button><button id="btnEx" onclick="toggleLock('Examen')">Examen : Débloqué</button></div></div>
 <div class="card"><h3 style="margin:0 0 8px">📊 Moyennes & Rangs - Toute l'école</h3><div id="moyList"></div></div>
 </div>
 
@@ -91,8 +94,8 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 </div>
 
 <div id="panelEleves" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">➕ Ajouter un élève</h3><div class="grid2"><input id="eName" placeholder="Nom de l'élève"><input id="eClass" placeholder="Classe : 6e A"></div><input id="ePhone" placeholder="WhatsApp du parent : ex 242060000000"><button class="g" onclick="addEleve()">Ajouter l'élève ✅</button></div>
-<div class="card noPrint" style="background:#fffbeb;border:1.5px dashed #f59e0b"><h3 style="margin:0">⚡ Tu as beaucoup d'élèves ? Import en masse</h3><p class="muted">Colle ta liste, 1 élève par ligne. Exemple :<br><b>Jordan Ngombe, 6e A, 242060000000</b></p><textarea id="bulkText" rows="5" placeholder="Nom, Classe, WhatsApp parent"></textarea><button onclick="bulkAdd()" style="background:#f59e0b;color:#000">Importer tout d'un coup ⚡</button></div>
+<div class="card noPrint"><h3 style="margin:0">➕ Ajouter un élève</h3><input id="eName" placeholder="Nom de l'élève"><label class="muted">Classe :</label><select id="eClass"></select><input id="ePhone" placeholder="WhatsApp du parent : ex 242060000000"><button class="g" onclick="addEleve()">Ajouter l'élève ✅</button></div>
+<div class="card noPrint" style="background:#fffbeb;border:1.5px dashed #f59e0b"><h3 style="margin:0">⚡ Tu as beaucoup d'élèves ? Import en masse</h3><p class="muted">Colle ta liste, 1 élève par ligne. Exemple :<br><b>Marie Kongo, 6e A, 242060000000</b></p><textarea id="bulkText" rows="5" placeholder="Nom, Classe, WhatsApp parent"></textarea><button onclick="bulkAdd()" style="background:#f59e0b;color:#000">Importer tout d'un coup ⚡</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Mes élèves</h3><input id="searchE" placeholder="🔍 Rechercher..." oninput="render()"><div id="eleveList"></div></div>
 </div>
 
@@ -110,7 +113,7 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 </div>
 
 <div id="panelParentView" class="hidden">
-<div class="card noPrint"><h3 style="margin:0">🔍 Rechercher mon enfant</h3><p class="muted">Tape le nom complet de ton enfant pour voir ses résultats.</p><input id="parentSearch" placeholder="Ex : Jordan Ngombe" oninput="parentSearch()"><button onclick="parentSearch()">Rechercher 🔍</button></div>
+<div class="card noPrint"><h3 style="margin:0">🔍 Rechercher mon enfant</h3><p class="muted">Tape le nom complet de ton enfant pour voir ses résultats.</p><input id="parentSearch" placeholder="Ex : Marie Kongo" oninput="parentSearch()"><button onclick="parentSearch()">Rechercher 🔍</button></div>
 <div class="card" id="parentResult"><p class="muted center">Tape le nom de ton enfant ci-dessus pour voir ses résultats.</p></div>
 <div class="card" id="parentBulletinZone"><div id="parentBulletin"></div><button class="dark noPrint" onclick="printParentBulletin()">🖨️ Imprimer le bulletin de mon enfant</button></div>
 </div>
@@ -119,12 +122,13 @@ button.g{background:#16a34a}button.r{background:#ef4444}button.gr{background:#64
 </div>
 <footer class="noPrint" style="text-align:center;color:#64748b;font-size:13px;padding:14px">© 2026 Complexe Scolaire VÉRITÉ • Brazzaville</footer>
 <script>
-let DB=JSON.parse(localStorage.getItem('verite_v7')||'null')||{profs:[{name:'M. Mbemba',mat:'Maths',user:'prof1',pass:'1234'}],eleves:[{name:'Jordan Ngombe',classe:'6e A',phone:'242060000000',notes:{D1:'',D2:'',Examen:''}}],parents:[{name:'Papa de Jordan',user:'papa de jordan',pass:'1234'}],locked:{D1:false,D2:false,Examen:false}};
+let CLASSES=['6e A','6e B','5e A','5e B','4e A','4e B','3e A','3e B','Seconde A','Seconde B','Première A','Première B','Terminale A','Terminale B'];
+let DB=JSON.parse(localStorage.getItem('verite_v10')||'null')||{profs:[],eleves:[],parents:[],locked:{D1:false,D2:false,Examen:false}};
 let DIRECTEUR={user:'directeur',pass:'1234',name:'Directeur Général'};
 let cur=null,curRole='',periode='D1',curIdx=0,parentFound=null;
-function save(){localStorage.setItem('verite_v7',JSON.stringify(DB))}
+function save(){localStorage.setItem('verite_v10',JSON.stringify(DB))}
 function togglePass(){let p=document.getElementById('pass');p.type=p.type==='password'?'text':'password'}
-function pick(r){document.getElementById('user').value=r==='directeur'?'directeur':r==='professeur'?'prof1':'Papa de Jordan';document.getElementById('pass').value='';document.getElementById('pass').focus()}
+function pick(r){document.getElementById('user').value=r==='directeur'?'directeur':'';document.getElementById('pass').value='';document.getElementById('pass').focus()}
 function login(){let u=document.getElementById('user').value.trim().toLowerCase();let pw=document.getElementById('pass').value.trim();
 if(u===DIRECTEUR.user&&pw===DIRECTEUR.pass){cur={name:DIRECTEUR.name};curRole='directeur';show();return}
 let p=DB.profs.find(x=>x.user===u);if(p&&p.pass===pw){cur=p;curRole='professeur';show();return}
@@ -134,46 +138,54 @@ function show(){document.getElementById('loginPage').classList.add('hidden');doc
 if(curRole==='directeur'){document.getElementById('dirTabs').classList.remove('hidden');document.getElementById('panelProf').classList.remove('hidden');}
 else if(curRole==='professeur'){document.getElementById('profTabs').classList.remove('hidden');document.getElementById('panelEleves').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';}
 else{ document.getElementById('panelParentView').classList.remove('hidden');document.getElementById('kpiZone').style.display='none';document.getElementById('parentSearch').value='';parentSearch();}
+document.getElementById('eClass').innerHTML=CLASSES.map(c=>`<option>${c}</option>`).join('');
 render();updateSaisie()}
 function logout(){location.reload()}
 function showTab(t){['prof','parent','classe','moy','bull'].forEach(x=>{let el=document.getElementById('panel'+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.classList.toggle('hidden',x!==t);let tb=document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1));if(tb)tb.classList.toggle('active',x===t)});if(t==='bull')showBulletin();render()}
 function showTabProf(t){document.getElementById('panelEleves').classList.toggle('hidden',t!=='eleves');document.getElementById('panelSaisie').classList.toggle('hidden',t!=='saisie');document.getElementById('tabEleves').classList.toggle('active',t==='eleves');document.getElementById('tabSaisie').classList.toggle('active',t==='saisie')}
+function filterClasse(c){document.getElementById('filtreClasse').value=c;render()}
 function moy(e){let d1=parseFloat(e.notes.D1),d2=parseFloat(e.notes.D2),ex=parseFloat(e.notes.Examen);let vals=[];if(!isNaN(d1))vals.push(d1);if(!isNaN(d2))vals.push(d2);if(!isNaN(ex))vals.push(ex,ex);if(!vals.length)return 0;return (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2)}
 function rang(e){let same=DB.eleves.filter(x=>x.classe===e.classe).sort((a,b)=>moy(b)-moy(a));return same.findIndex(x=>x.name===e.name)+1}
 function addProf(){let n=pName.value.trim(),m=pMat.value.trim(),u=pUser.value.trim().toLowerCase(),pw=pPass.value.trim();if(!n||!u||!pw){alert('Remplis nom, identifiant et mot de passe');return}DB.profs.push({name:n,mat:m,user:u,pass:pw});save();pName.value='';pMat.value='';pUser.value='';pPass.value='';render();alert('Professeur ajouté ✅ '+u+' / '+pw)}
 function addParent(){let n=paName.value.trim(),pw=paPass.value.trim();if(!n||!pw){alert('Remplis nom du parent et mot de passe');return}DB.parents.push({name:n,user:n.toLowerCase(),pass:pw});save();paName.value='';paPass.value='';render();alert('Parent ajouté ✅ Nom : '+n+' / Mot de passe : '+pw)}
-function addEleve(){let n=eName.value.trim(),c=eClass.value.trim(),ph=ePhone.value.trim();if(!n){alert('Remplis le nom');return}DB.eleves.push({name:n,classe:c,phone:ph,notes:{D1:'',D2:'',Examen:''}});save();eName.value='';eClass.value='';ePhone.value='';render();updateSaisie();alert('Élève ajouté ✅')}
+function editParent(i){let p=DB.parents[i];let n=prompt('Nouveau nom du parent :',p.name);if(n===null)return;let pw=prompt('Nouveau mot de passe :',p.pass);if(pw===null)return;if(!n.trim()||!pw.trim()){alert('Nom et mot de passe obligatoires');return}DB.parents[i]={name:n.trim(),user:n.trim().toLowerCase(),pass:pw.trim()};save();render();alert('Parent modifié ✅')}
+function deleteParent(i){let p=DB.parents[i];if(!confirm('Tu veux vraiment supprimer '+p.name+' ?'))return;DB.parents.splice(i,1);save();render();alert('Parent supprimé ✅')}
+function editProf(i){let p=DB.profs[i];let n=prompt('Nouveau nom :',p.name);if(n===null)return;let m=prompt('Nouvelle matière :',p.mat);if(m===null)return;let pw=prompt('Nouveau mot de passe :',p.pass);if(pw===null)return;DB.profs[i].name=n.trim();DB.profs[i].mat=m.trim();DB.profs[i].pass=pw.trim();save();render();alert('Professeur modifié ✅')}
+function deleteProf(i){let p=DB.profs[i];if(!confirm('Tu veux vraiment supprimer '+p.name+' ?'))return;DB.profs.splice(i,1);save();render();}
+function deleteEleve(i){let e=DB.eleves[i];if(!confirm('Tu veux vraiment supprimer '+e.name+' ?'))return;DB.eleves.splice(i,1);save();render();updateSaisie();}
+function addEleve(){let n=eName.value.trim(),c=eClass.value,ph=ePhone.value.trim();if(!n){alert('Remplis le nom');return}DB.eleves.push({name:n,classe:c,phone:ph,notes:{D1:'',D2:'',Examen:''}});save();eName.value='';ePhone.value='';render();updateSaisie();alert('Élève ajouté ✅ en '+c)}
 function bulkAdd(){let txt=bulkText.value.trim();if(!txt){alert('Colle ta liste d’abord');return}let lines=txt.split('\n');let count=0;lines.forEach(l=>{let parts=l.split(',').map(s=>s.trim());if(parts[0]){DB.eleves.push({name:parts[0],classe:parts[1]||'6e A',phone:parts[2]||'',notes:{D1:'',D2:'',Examen:''}});count++}});save();bulkText.value='';render();updateSaisie();alert(count+' élèves ajoutés d’un coup ⚡')}
 function toggleLock(p){DB.locked[p]=!DB.locked[p];save();render();updateSaisie();alert(p+(DB.locked[p]?' 🔒 Bloqué':' 🔓 Débloqué'))}
 function setPeriode(p){periode=p;curIdx=0;['D1','D2','Examen'].forEach(x=>{let b=document.getElementById(x==='Examen'?'pEx':'p'+x);b.style.background=x===p?'#0f172a':'#2563eb'});document.getElementById('saisiePeriodeLabel').innerText=p;updateSaisie()}
-function updateSaisie(){let list=DB.eleves;document.getElementById('totalIdx').innerText=list.length;if(!list.length){document.getElementById('curEleve').innerText='Aucun élève';return}if(curIdx>=list.length)curIdx=0;let e=list[curIdx];document.getElementById('curIdx').innerText=curIdx+1;document.getElementById('curEleve').innerText=e.name;document.getElementById('curClasse').innerText=e.classe+' • '+(cur.mat||'');document.getElementById('saisieNote').value=e.notes[periode]||'';document.getElementById('progBar').style.width=((curIdx+1)/list.length*100)+'%';let locked=DB.locked[periode];document.getElementById('lockInfo').innerText=locked?'🔒 Bloqué par le Directeur':'✅ Débloqué';document.getElementById('saisieNote').disabled=locked;document.getElementById('saisieMsg').innerText=locked?'Le Directeur a bloqué '+periode: e.notes[periode]?('Note déjà saisie : '+e.notes[periode]+'/20'):'Pas encore noté';}
+function updateSaisie(){let list=DB.eleves;document.getElementById('totalIdx').innerText=list.length;if(!list.length){document.getElementById('curEleve').innerText='Aucun élève';document.getElementById('curClasse').innerText='-';document.getElementById('saisieNote').value='';document.getElementById('progBar').style.width='0%';return}if(curIdx>=list.length)curIdx=0;let e=list[curIdx];document.getElementById('curIdx').innerText=curIdx+1;document.getElementById('curEleve').innerText=e.name;document.getElementById('curClasse').innerText=e.classe+' • '+(cur.mat||'');document.getElementById('saisieNote').value=e.notes[periode]||'';document.getElementById('progBar').style.width=((curIdx+1)/list.length*100)+'%';let locked=DB.locked[periode];document.getElementById('lockInfo').innerText=locked?'🔒 Bloqué par le Directeur':'✅ Débloqué';document.getElementById('saisieNote').disabled=locked;document.getElementById('saisieMsg').innerText=locked?'Le Directeur a bloqué '+periode: e.notes[periode]?('Note déjà saisie : '+e.notes[periode]+'/20'):'Pas encore noté';}
 function nextEleve(){if(DB.locked[periode]){alert('Bloqué par le Directeur');return}let e=DB.eleves[curIdx];let v=document.getElementById('saisieNote').value;if(v!==''){e.notes[periode]=v;save();}if(curIdx<DB.eleves.length-1){curIdx++;updateSaisie();document.getElementById('saisieNote').focus()}else{alert('Tu as fini tous les élèves pour '+periode+' ✅');render()}}
 function prevEleve(){if(curIdx>0){curIdx--;updateSaisie()}}
 function sendWhatsApp(e){if(!e.phone){alert('Pas de numéro WhatsApp pour ce parent');return}let msg='Bonjour, Complexe Scolaire VÉRITÉ. Résultats de '+e.name+' ('+e.classe+') : D1 '+(e.notes.D1||'-')+', D2 '+(e.notes.D2||'-')+', Examen '+(e.notes.Examen||'-')+', Moyenne '+moy(e)+'/20, Rang '+rang(e)+'e. Merci.';window.open('https://wa.me/'+e.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank')}
 function bulletinHTML(e){return `<div class="bulletin"><div style="text-align:center"><h2 style="margin:0">🎓 COMPLEXE SCOLAIRE VÉRITÉ</h2><p class="muted">Brazzaville • Bulletin de Notes</p></div><p><b>Élève :</b> ${e.name}<br><b>Classe :</b> ${e.classe}</p><table style="width:100%;border-collapse:collapse"><tr><td style="border:1px solid #ddd;padding:8px">D1</td><td style="border:1px solid #ddd;padding:8px"><b>${e.notes.D1||'-'} /20</b></td></tr><tr><td style="border:1px solid #ddd;padding:8px">D2</td><td style="border:1px solid #ddd;padding:8px"><b>${e.notes.D2||'-'} /20</b></td></tr><tr><td style="border:1px solid #ddd;padding:8px">Examen</td><td style="border:1px solid #ddd;padding:8px"><b>${e.notes.Examen||'-'} /20</b></td></tr><tr><td style="border:1px solid #ddd;padding:8px"><b>Moyenne</b></td><td style="border:1px solid #ddd;padding:8px"><b>${moy(e)} /20</b></td></tr><tr><td style="border:1px solid #ddd;padding:8px"><b>Rang</b></td><td style="border:1px solid #ddd;padding:8px"><b>${rang(e)}e / ${DB.eleves.filter(x=>x.classe===e.classe).length}</b></td></tr></table><p style="text-align:right;margin-top:20px">Le Directeur<br><br>__________________</p></div>`}
-function showBulletin(){let sel=document.getElementById('bullEleve');let name=sel.value||DB.eleves[0]?.name;let e=DB.eleves.find(x=>x.name===name);if(e)document.getElementById('oneBulletin').innerHTML=bulletinHTML(e)}
+function showBulletin(){let sel=document.getElementById('bullEleve');let name=sel.value||DB.eleves[0]?.name;let e=DB.eleves.find(x=>x.name===name);if(e)document.getElementById('oneBulletin').innerHTML=bulletinHTML(e);else document.getElementById('oneBulletin').innerHTML='<p class="muted">Aucun élève pour le moment.</p>'}
 function printOne(){document.getElementById('allBulletins').innerHTML='';showBulletin();window.print()}
 function printAll(){document.getElementById('oneBulletin').innerHTML='';document.getElementById('allBulletins').innerHTML=DB.eleves.map(e=>bulletinHTML(e)).join('');setTimeout(()=>window.print(),300)}
 function parentSearch(){let q=document.getElementById('parentSearch').value.trim().toLowerCase();if(!q){document.getElementById('parentResult').innerHTML='<p class="muted center">Tape le nom de ton enfant ci-dessus.</p>';document.getElementById('parentBulletin').innerHTML='';parentFound=null;return}
 let found=DB.eleves.find(e=>e.name.toLowerCase()===q)||DB.eleves.find(e=>e.name.toLowerCase().includes(q));
-if(!found){document.getElementById('parentResult').innerHTML=`<p style="text-align:center">❌ Aucun enfant trouvé avec : <b>${document.getElementById('parentSearch').value}</b><br><span class="muted">Vérifie le nom complet, ex : Jordan Ngombe</span></p>`;document.getElementById('parentBulletin').innerHTML='';parentFound=null;return}
+if(!found){document.getElementById('parentResult').innerHTML=`<p style="text-align:center">❌ Aucun enfant trouvé avec : <b>${document.getElementById('parentSearch').value}</b><br><span class="muted">Vérifie le nom complet</span></p>`;document.getElementById('parentBulletin').innerHTML='';parentFound=null;return}
 parentFound=found;
 document.getElementById('parentResult').innerHTML=`<div style="text-align:center"><div style="font-size:42px">🎓</div><h2 style="margin:6px 0">${found.name}</h2><p class="muted" style="font-size:15px">Classe : <b>${found.classe}</b></p><div class="grid3" style="margin-top:14px"><div style="background:#eff6ff;border-radius:14px;padding:14px"><span class="muted">D1</span><br><b style="font-size:22px">${found.notes.D1||'-'} /20</b></div><div style="background:#fef3c7;border-radius:14px;padding:14px"><span class="muted">D2</span><br><b style="font-size:22px">${found.notes.D2||'-'} /20</b></div><div style="background:#dcfce7;border-radius:14px;padding:14px"><span class="muted">Examen</span><br><b style="font-size:22px">${found.notes.Examen||'-'} /20</b></div></div><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><span class="badge" style="font-size:15px;padding:8px 14px">Moyenne : ${moy(found)} /20</span><span class="badgeO" style="font-size:15px;padding:8px 14px">Rang : ${rang(found)}e / ${DB.eleves.filter(x=>x.classe===found.classe).length}</span></div></div>`;
 document.getElementById('parentBulletin').innerHTML=bulletinHTML(found);}
 function printParentBulletin(){if(!parentFound){alert('Cherche d’abord ton enfant');return}document.getElementById('parentBulletin').innerHTML=bulletinHTML(parentFound);window.print()}
 function render(){
 let q=(document.getElementById('searchE')?.value||'').toLowerCase();
-let classes=[...new Set(DB.eleves.map(x=>x.classe))];let sel=document.getElementById('filtreClasse');if(sel){let curSel=sel.value;sel.innerHTML='<option value="">Toutes les classes</option>'+classes.map(c=>`<option ${c===curSel?'selected':''}>${c}</option>`).join('')}
+let sel=document.getElementById('filtreClasse');if(sel){let curSel=sel.value;sel.innerHTML='<option value="">Toutes les classes</option>'+CLASSES.map(c=>{let nb=DB.eleves.filter(x=>x.classe===c).length;return `<option ${c===curSel?'selected':''} value="${c}">${c} (${nb} élèves)</option>`}).join('')}
 let moyGen=DB.eleves.length?(DB.eleves.reduce((a,e)=>a+parseFloat(moy(e)),0)/DB.eleves.length).toFixed(2):0;
-document.getElementById('k1').innerText=DB.eleves.length;document.getElementById('k2').innerText=DB.profs.length;document.getElementById('k3').innerText=moyGen+'/20';document.getElementById('k4').innerText=classes.length;
-document.getElementById('profList').innerHTML=DB.profs.map(p=>`<div class="item"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="muted">${p.mat} • @${p.user} • mot de passe : ${p.pass}</span></div></div><span class="badge">Actif</span></div>`).join('')||'Aucun professeur';
-document.getElementById('parentList').innerHTML=DB.parents.map(p=>`<div class="item"><div><b>${p.name}</b><br><span class="muted">Mot de passe : ${p.pass}</span></div><span class="badge">Actif</span></div>`).join('')||'Aucun parent';
+document.getElementById('k1').innerText=DB.eleves.length;document.getElementById('k2').innerText=DB.profs.length;document.getElementById('k3').innerText=moyGen+'/20';document.getElementById('k4').innerText=CLASSES.length;
+document.getElementById('classeChips').innerHTML='<span class="classChip" onclick="filterClasse(\'\')">Toutes</span>'+CLASSES.map(c=>{let nb=DB.eleves.filter(x=>x.classe===c).length;return `<span class="classChip" onclick="filterClasse('${c}')">${c} (${nb})</span>`}).join('');
+document.getElementById('profList').innerHTML=DB.profs.map((p,i)=>`<div class="item"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="muted">${p.mat} • @${p.user} • mot de passe : ${p.pass}</span></div></div><div class="row" style="width:auto"><button class="small" style="background:#f59e0b;color:#000" onclick="editProf(${i})">✏️ Modifier</button><button class="small r" onclick="deleteProf(${i})">🗑️ Supprimer</button></div></div>`).join('')||'Aucun professeur pour le moment.';
+document.getElementById('parentList').innerHTML=DB.parents.map((p,i)=>`<div class="item"><div><b>${p.name}</b><br><span class="muted">Mot de passe : ${p.pass}</span></div><div class="row" style="width:auto"><button class="small" style="background:#f59e0b;color:#000" onclick="editParent(${i})">✏️ Modifier</button><button class="small r" onclick="deleteParent(${i})">🗑️ Supprimer</button></div></div>`).join('')||'Aucun parent pour le moment.';
 let f=document.getElementById('filtreClasse')?.value||'';let filt=DB.eleves.filter(e=>!f||e.classe===f);
-document.getElementById('classeList').innerHTML=filt.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Moyenne ${moy(e)}/20 • Rang ${rang(e)}e</span></div><div class="row" style="width:auto"><button onclick="sendWhatsApp(DB.eleves.find(x=>x.name==='${e.name.replace(/'/g,"\\'")}'))" class="w" style="width:auto;padding:9px 12px">WhatsApp</button></div></div>`).join('')||'Aucun élève';
+document.getElementById('classeList').innerHTML=filt.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Moyenne ${moy(e)}/20 • Rang ${rang(e)}e</span></div><div class="row" style="width:auto"><button onclick="sendWhatsApp(DB.eleves.find(x=>x.name==='${e.name.replace(/'/g,"\\'")}'))" class="w small">WhatsApp</button></div></div>`).join('')||'Aucun élève dans cette classe pour le moment.';
 let sorted=[...DB.eleves].sort((a,b)=>moy(b)-moy(a));
 document.getElementById('moyList').innerHTML=sorted.map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • D1 ${e.notes.D1||'-'} • D2 ${e.notes.D2||'-'} • Examen ${e.notes.Examen||'-'}</span></div><div style="text-align:right"><b>${moy(e)}/20</b><br><span class="badge">${rang(e)}e</span></div></div>`).join('')||'Aucun élève';
-document.getElementById('eleveList').innerHTML=DB.eleves.filter(e=>e.name.toLowerCase().includes(q)).map(e=>`<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Tel parent : ${e.phone||'-'}</span></div><span class="badge">${moy(e)}/20</span></div>`).join('')||'Aucun élève';
-document.getElementById('saisieList').innerHTML=DB.eleves.map(e=>`<div class="item"><span>${e.name} • ${e.classe}</span><b>D1 ${e.notes.D1||'-'} | D2 ${e.notes.D2||'-'} | Ex ${e.notes.Examen||'-'} | Moy ${moy(e)}</b></div>`).join('');
+document.getElementById('eleveList').innerHTML=DB.eleves.filter(e=>e.name.toLowerCase().includes(q)).map(e=>{let idx=DB.eleves.indexOf(e);return `<div class="item"><div><b>${e.name}</b><br><span class="muted">${e.classe} • Tel parent : ${e.phone||'-'}</span></div><div class="row" style="width:auto"><span class="badge">${moy(e)}/20</span><button class="small r" onclick="deleteEleve(${idx})">🗑️</button></div></div>`}).join('')||'Aucun élève';
+document.getElementById('saisieList').innerHTML=DB.eleves.map(e=>`<div class="item"><span>${e.name} • ${e.classe}</span><b>D1 ${e.notes.D1||'-'} | D2 ${e.notes.D2||'-'} | Ex ${e.notes.Examen||'-'} | Moy ${moy(e)}</b></div>`).join('')||'Aucun élève';
 document.getElementById('bullEleve').innerHTML=DB.eleves.map(e=>`<option>${e.name}</option>`).join('');
 ['D1','D2','Examen'].forEach(p=>{let b=document.getElementById(p==='Examen'?'btnEx':'btn'+p);if(b){b.innerText=p+' : '+(DB.locked[p]?'🔒 Bloqué':'✅ Débloqué');b.style.background=DB.locked[p]?'#ef4444':'#16a34a'}});
 }
